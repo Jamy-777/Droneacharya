@@ -8,7 +8,8 @@ Every other file here is raw generator output and is rewritten on each run.
 - **A1:** acoustic ranking on an unseen recording chain by the trained detector, and also by MFCC. It holds with or
   without averaging the microphone channels. The single 7 kHz band (A0) does **not**: it came from channel averaging
   and is withdrawn as a cue (A-SM, W6).
-- **I-D:** RF identification of an unseen unit on an unseen day, at the same receiver.
+- **I-D:** RF identification of an unseen unit on an unseen day, at the same receiver. **Replicated on DroneRFb-DIR**
+  (I-DIR): another dataset, receiver and band, unseen unit 0.645 (0.875 per recording).
 
 Both are quotable only with the limits written beside them. No RF detection result has passed.
 
@@ -55,8 +56,8 @@ answers and what counts as passing.
 | --- | --- | --- | --- | --- |
 | Acoustic presence | Is a drone audible? | Train on one recording chain, test on another held out whole | Interval above 0.5; every non-drone class holds; beats in-test loudness and the best single feature | **A1:** the trained detector passes as a ranking (0.68 / 0.85; 0.65 / 0.85 on a single microphone); MFCC performs alike. The 7 kHz single band (A0) is withdrawn: it came from channel averaging. Thresholds do not transfer between chains. False alarms per hour are not measurable with this data. Both acoustic sets are now development data |
 | RF activity | Is anything transmitting? | Energy above an estimated noise floor | Classical signal processing, not ML. Power inside UAVSig: 0.95–0.96 | Implementation only |
-| RF presence (stage 2) | Is the transmitter a drone, not Wi-Fi/Bluetooth? | Both classes from one receiver, receiver unseen in training | Beats power and the best single feature inside the test set | **NOT ESTABLISHED.** Needs a set like DroneRFb-DIR (`docs/datasets/candidates.md`) or our own recordings |
-| RF identification | Which known drone model is this? | Unseen unit on an unseen day; then another receiver | Interval above the permutation null's 95th percentile; beats bandwidth alone | **I-D:** passes at the same receiver, survives the SNR audit; behaviour features 0.62 (0.69 per capture). Across receivers: not established (behaviour features at chance; receiver fully predictable from them) |
+| RF presence (stage 2) | Is the transmitter a drone, not Wi-Fi/Bluetooth? | Both classes from one receiver, receiver unseen in training | Beats power and the best single feature inside the test set | **NOT ESTABLISHED.** DroneRFb-DIR was tested (I-DIR): its background is one 3 s recording, and no detector trained elsewhere beats received power there. Needs our own recordings |
+| RF identification | Which known drone model is this? | Unseen unit on an unseen day; then another receiver | Interval above the permutation null's 95th percentile; beats bandwidth alone | **I-D:** passes at the same receiver, survives the SNR audit; behaviour features 0.62 (0.69 per capture). **Replicated on DroneRFb-DIR: 0.645 (0.875 per recording).** Across receivers and datasets: not established (DRFF-R2 → DIR at chance) |
 | Robustness | How does it degrade with SNR, distance, receiver? | Curves, never one number | Reported as curves | Noisy RF SNR curve only (floor unresolved) |
 | Fusion | Does combining RF and audio beat the best single channel? | RF and audio recorded of the same events | Beats the stronger channel on paired data | **Not testable:** no public set records both |
 
@@ -439,6 +440,67 @@ about 4. This is a forecast for next semester's data collection: aim for ≥ 6 u
 saw: 0.62 balanced accuracy with behaviour features (0.69 per capture), not explained by SNR or bandwidth. It does
 not carry over to another receiver.
 
+### I-DIR. DroneRFb-DIR: identification replicates on a second receiver and band; detection still cannot be tested
+
+Source: `scripts/run_dronerfb_dir.py` → `results/checks/dronerfb_dir.json`. The design's SHA-256 was logged in
+`results/checks/design_hashes.json` at 02:41 IST on 2026-10-09, before any model was fitted; commit the file
+unchanged to check it. Data: `scripts/inventory_dronerfb_dir.py` streamed all 4,690 files of the 68 GB nested split
+archive, every CRC matched, and nothing was extracted.
+
+**What the dataset is, as measured:**
+
+- 6 DJI models × 3 physical units, 2.4–2.48 GHz at 80 MS/s, 50 ms slices.
+- 4 recordings per unit (indoor S0–S2, OUT): 72 drone recordings.
+- **One background recording**: 62 slices, about 3.1 s.
+- The background looks like the same receiver: its noise floor and RMS lie inside the drone recordings' 5–95%
+  range. It holds real Wi-Fi: the 802.11 recogniser accepts 2.35 bursts per slice, against a median 2.29 in drone
+  recordings.
+- MAT header times are write times about 1 s apart, so they say nothing about acquisition sessions.
+
+**Q1, shortcuts inside the dataset:**
+
+- Received power separates drone from background at AUC 0.79; one feature (`frame_bw_mean`, picked with
+  hindsight) at 0.91.
+- One 50 ms slice identifies its recording at 0.18 balanced accuracy, 13× the 0.014 chance level.
+- **The authors' split puts slices of the same recordings on both sides, so it leaks.** Their protocol scores 0.42
+  (19-way, emitter features). It is not a claim.
+
+**Q2, detection on a new receiver with real background: NOT ESTABLISHED.**
+
+| Trained on → DIR | AUC | Detector − in-DIR power (0.79) |
+| --- | --- | --- |
+| CardRF (v1.2 gbm) | 0.64 [0.59, 0.69] | −0.14 [−0.16, −0.13] |
+| UAVSig (v1.2 gbm) | 0.69 [0.65, 0.71] | −0.10 [−0.14, −0.06] |
+| CardRF (stage-2 gbm / CNN) | 0.49 / 0.55 | −0.30 / −0.24 |
+| Drones-only pool (kNN / GMM) | 0.49 / 0.49 | −0.30 / −0.30 |
+
+None transfers, and none beats power inside DIR. The intervals cannot include the background's own variability,
+because it is one recording. At threshold 0.5, the UAVSig model's accuracy is 0.99 by calling everything a drone
+(balanced accuracy 0.50).
+
+**Q3, identification of the drone model (6-way, chance 0.17): QUOTABLE, with limits.**
+
+| Test | Emitter behaviour | Snapshot tiles | Per recording (emitters) |
+| --- | --- | --- | --- |
+| Unseen physical unit (leave one of 18 out) | **0.645 [0.55, 0.71]**, null 95th 0.27, p = 0.0005 | 0.43 | **0.875 [0.74, 0.98]** |
+| Unseen condition: indoor → OUT | **0.66 [0.61, 0.72]** | 0.39 | 0.94 |
+| Unseen condition: OUT → indoor | 0.53 [0.47, 0.60] | 0.35 | 0.82 |
+
+- **Gate 1, per model (unseen unit):** Mavic 3 Pro 0.62, Mini 2 SE 0.72, Mini 4 Pro 0.60, Mini 3 0.53, Air 3 0.66,
+  Air 2S 0.76.
+- **Gates 2–3:** it beats bandwidth alone (0.43), SNR alone (0.22) and power alone (0.27), with paired intervals
+  above zero.
+- **Gate 4:** 18 physical units of 6 models, one receiver, one site.
+- **This independently replicates I-D:**
+  - another dataset, receiver, band (2.4 vs 5.745 GHz) and set of models;
+  - the same result (0.645 vs 0.62);
+  - behaviour features again beat snapshots (0.645 vs 0.43).
+
+**Q4, identification across datasets, DRFF-R2 → DIR (shared models): NOT ESTABLISHED.**
+
+- Mini 4 Pro: 0.5% predicted correctly. Air 2S: 4.6%. Chance is 12.5%.
+- Receiver, band and site all change at once, and nothing carries over.
+
 ### I-other. The remaining identification tests
 
 | Test | What it tests | Balanced accuracy | Full − bandwidth | Status |
@@ -531,7 +593,6 @@ same-day sibling in training, and the model may be recognising the late-2022 rec
    - pretrained audio embeddings, needing a licence check and a download.
 2. **RF identification:** test D at the other receiver with enough units. Dataset 3 has only 4 such units at u1.
    DroneRFb-DIR (3 units per model; Air 2S and Mini 4 Pro shared with DRFF-R2) could supply a second receiver.
-3. **RF presence across receivers** can't be tested with the data we hold: every set we hold defines "drone vs not"
-   differently, and power dominates within each set. DroneRFb-DIR may change that, if its background proves to be
-   from the same receiver and site (`docs/datasets/candidates.md`). Otherwise it needs our own matched recordings of
-   drones and background through one receiver.
+3. **RF presence across receivers** can't be tested with public data. DroneRFb-DIR's background looks like the same
+   receiver but is a single 3 s recording, and power separates it at 0.79 (I-DIR). It needs our own matched
+   recordings of drones and background through one receiver.

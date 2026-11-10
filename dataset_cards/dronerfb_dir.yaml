@@ -1,0 +1,458 @@
+# DroneRFb-DIR dataset card (schema v1).
+#
+# Everything above `details` is validated by src/droneacharya/cards/schema.py
+# (unknown keys are errors). `facts` generate docs/datasets/rf_compatibility_matrix.md.
+
+schema_version: 1
+id: dronerfb_dir
+name: DroneRFb-DIR
+full_name: 'DroneRFb-DIR: An RF Signal Dataset for Non-cooperative Drone Individual Identification'
+modality: rf
+adoption: adopted
+storage:
+  raw_dir: dronerfb_dir
+  source:
+    repository: Science Data Bank
+    identifier: 84cf9101e739402784b1396783881202
+    version: V1
+structure:
+  artifact:
+    text: One 50 ms `.mat` (MAT v7.3) inside a 32-volume split ZIP64 archive inside the downloaded zip (4,690 files)
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  capture:
+    text: = artifact; slices of one recording are numbered consecutively, but whether they are contiguous is not established
+    kind: FACT
+    status: INFERRED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  group:
+    text: 'Recording: <unit>_<IN or OUT>[_S<k>] (72) or background (1); physical unit (18) for identification'
+    kind: ASSESSMENT
+    status: INFERRED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+signal:
+  complex_iq:
+    value: true
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+    note: separate float32 rows I and Q
+  scalar_dtype:
+    value: float32
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  container:
+    value: MAT v7.3 (HDF5), variables I and Q, shape (1, 4000000)
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  sample_rate_hz:
+    value: 80000000.0
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  center_frequency_hz:
+    value: 2440000000.0
+    status: INFERRED
+    source: centre of the stated 2.4–2.48 GHz band
+  capture_bandwidth_hz:
+    value: 80000000.0
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  samples_per_artifact:
+    value: 4000000
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  artifact_duration_s:
+    value: 0.05
+    status: INFERRED
+    source: 4,000,000 samples / 80 MS/s (rate AUTHOR_DOC)
+facts:
+  primary_purpose:
+    text: Individual drone identification (non-cooperative), with a background class
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  year:
+    text: 2025 (JEIT 47(3)); MAT headers written 28 Jun 2024
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked); Ren et al., JEIT 2025, doi:10.11999/JEIT240804
+      (article page)
+  license:
+    text: Not stated on the pages read; Science Data Bank asks users to cite the paper
+    kind: FACT
+    status: UNKNOWN
+  full_reported_scale:
+    text: 6 DJI models × 3 units + background; 4,690 segments of >4 M samples
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  public_release_caveat:
+    text: Test files renamed to <k>.mat (test_labels.txt maps them); split slices of the same recordings across train and
+      test; nested split archive (68 GB)
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  raw_representation:
+    text: Complex baseband I/Q
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  scalar_dtype:
+    text: float32
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  raw_format:
+    text: MAT v7.3 (HDF5) per 50 ms slice
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  i_q_layout:
+    text: Two variables I and Q, each (1, 4000000)
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  samples_capture_chunk:
+    text: 4,000,000 per file (all 4,690)
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  chunk_duration:
+    text: 50 ms (4 M samples at 80 MS/s)
+    kind: FACT
+    status: INFERRED
+    source: sample count VERIFIED; rate AUTHOR_DOC
+  sample_rate:
+    text: 80 MS/s
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  center_frequency:
+    text: 2.44 GHz (centre of the stated band)
+    kind: FACT
+    status: INFERRED
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  absolute_frequency_coverage:
+    text: 2.40–2.48 GHz
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  if_capture_bandwidth:
+    text: 80 MHz
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  occupied_signal_bandwidth:
+    text: Dominant emitters 1.6–15 MHz bursts hopping over ~70 MHz (rf_emitters, median of e0/e1)
+    kind: FACT
+    status: EMPIRICAL
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+    n: 4690
+    n_unit: file
+  receiver:
+    text: SDR, model not named
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  pack_unit_identifier:
+    text: Unit code A1…G3 in every file name
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  manufacturer_coverage:
+    text: DJI only
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  models_classes:
+    text: 6 models (A Mavic 3 Pro, C Mini 2 SE, D Mini 4 Pro, E Mini 3, F Air 3, G Air 2S) + background
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  physical_units:
+    text: 18 (3 per model)
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  same_model_multi_unit:
+    text: Yes — 3 units per model
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  positive_signal_composition:
+    text: Drone–controller link (control and video) in one capture
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  day_metadata:
+    text: None in the release; MAT header times are write times one second apart, not acquisition times
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  receiver_variation:
+    text: 'One receiver (INFERRED: background noise floor and RMS inside the drone recordings'' 5–95% range)'
+    kind: FACT
+    status: INFERRED
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+  gain_scale:
+    text: Unknown; levels consistent across recordings
+    kind: FACT
+    status: UNKNOWN
+  snr_metadata:
+    text: None
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  environmental_negatives:
+    text: One background recording (62 slices, 3.1 s), urban, same band
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  negative_taxonomy:
+    text: Urban background with real Wi-Fi (2.35 recognised 802.11 bursts per slice)
+    kind: FACT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 62
+    n_unit: file
+  negative_diversity:
+    text: Very low — one recording
+    kind: ASSESSMENT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  negative_provenance:
+    text: Same acquisition campaign as the drones (INFERRED from matched noise floor); session unknown
+    kind: FACT
+    status: INFERRED
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+  hard_negative_emitters:
+    text: Yes — Wi-Fi present in the background (and in drone recordings)
+    kind: FACT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 4690
+    n_unit: file
+  recorded_interference_conditions:
+    text: Urban Wi-Fi/Bluetooth in all recordings
+    kind: FACT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 4690
+    n_unit: file
+  positive_negative_fs_matched:
+    text: Yes — same format and rate
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  positive_negative_fc_matched:
+    text: 'Yes (INFERRED: same band, matched noise floor)'
+    kind: FACT
+    status: INFERRED
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+  negative_difficulty:
+    text: Received power alone separates drone from background at AUC 0.79; one feature at 0.91
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 73
+    n_unit: recording
+  indoor_outdoor:
+    text: IN (settings S0–S2) and OUT per unit; meaning of IN/OUT vs the paper's LoS/NLoS not stated in the release
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  distance_metadata:
+    text: None
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  altitude_state_metadata:
+    text: Settings S0–S2 (meaning not documented)
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  frequency_hopping:
+    text: Yes — dominant emitters hop over ~70 MHz (e0_span median)
+    kind: FACT
+    status: EMPIRICAL
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+    n: 4690
+    n_unit: file
+  video_transmission_signals:
+    text: 'Yes (paper: flight control and video transmission)'
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  multi_uav_mixtures:
+    text: 'No'
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  controlled_environment:
+    text: No — urban site
+    kind: FACT
+    status: AUTHOR_DOC
+    source: Ren et al., JEIT 2025, doi:10.11999/JEIT240804 (article page)
+  schema_consistency:
+    text: 'Uniform: every file I/Q float32, 4 M samples'
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  parent_recording_identity:
+    text: From the file name (unit, environment, setting)
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  window_safe_splitting_possible:
+    text: Yes for drones (by recording or unit); not for detection (one background recording)
+    kind: ASSESSMENT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  original_raw_representation:
+    text: Unknown longer captures, sliced by the authors
+    kind: FACT
+    status: UNKNOWN
+  published_derived_representations:
+    text: None
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  raw_derived_reproducibility:
+    text: N/A
+    kind: FACT
+    status: NOT_APPLICABLE
+  train_class_support:
+    text: Train 2,177 (units 1–2 + 37 background); test 2,513 (units 1–3 + 25 background)
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  validation_class_support:
+    text: None released
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  class_balance:
+    text: 4,628 drone slices vs 62 background
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  label_taxonomy:
+    text: Unit (18) + background; model derived from the unit letter
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  leakage_safe_keys:
+    text: Recording and unit from the name
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  independent_sessions_per_class:
+    text: 4 recordings per unit; background 1
+    kind: FACT
+    status: VERIFIED
+    source: index/dronerfb_dir (scripts/build_index.py dronerfb_dir; inner central directory + label files)
+  potential_shortcut_receiver:
+    text: Within the dataset none (one receiver); across datasets yes
+    kind: ASSESSMENT
+    status: INFERRED
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+  potential_shortcut_center_frequency:
+    text: None within the dataset
+    kind: ASSESSMENT
+    status: INFERRED
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+  potential_shortcut_snr:
+    text: SNR alone identifies the model at 0.22 balanced accuracy (chance 0.17)
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 18
+    n_unit: physical_unit
+  potential_shortcut_received_power:
+    text: Power separates drone from background at AUC 0.79
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 73
+    n_unit: recording
+  potential_shortcut_dataset_source:
+    text: Yes across datasets (detectors from CardRF/UAVSig fail here)
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 73
+    n_unit: recording
+  potential_shortcut_position:
+    text: 'Recording identity is predictable from one slice (0.18 vs 0.014 chance): the authors'' slice split leaks'
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 73
+    n_unit: recording
+  known_acquisition_defect:
+    text: 'None found: all CRCs match, no non-finite samples, no saturation'
+    kind: FACT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  classical_ml_opportunity:
+    text: Strong for identification on behaviour features
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 18
+    n_unit: physical_unit
+  phase_aware_experiments:
+    text: Possible (complex I/Q)
+    kind: ASSESSMENT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  magnitude_common_experiments:
+    text: Possible
+    kind: ASSESSMENT
+    status: VERIFIED
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+  detection_usefulness:
+    text: 'Low: one background recording; external detectors fail (≤ 0.69, below power)'
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 73
+    n_unit: recording
+  identification_usefulness:
+    text: 'High: unseen unit 0.645 balanced accuracy (6-way), 0.875 per recording'
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 18
+    n_unit: physical_unit
+  robustness_usefulness:
+    text: 'Medium: indoor→OUT 0.66, OUT→indoor 0.53'
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 18
+    n_unit: physical_unit
+  unique_contribution:
+    text: 'Second receiver and band (2.4 GHz) with 3 units per model: independent replication of unseen-unit identification'
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+    n: 18
+    n_unit: physical_unit
+  claim_ceiling:
+    text: Model identification of unseen units at one receiver; not detection
+    kind: ASSESSMENT
+    status: INFERRED
+    source: scripts/run_dronerfb_dir.py -> results/checks/dronerfb_dir.json (design hash logged before running)
+  window_label_reliability:
+    text: Slice labels from file names; drone active in nearly all slices (dominant emitter present)
+    kind: ASSESSMENT
+    status: EMPIRICAL
+    source: scripts/inventory_dronerfb_dir.py (all 4,690 files streamed, CRC-checked)
+    n: 4628
+    n_unit: file
+details:
+  notes: docs/datasets/candidates.md; results/checks/dronerfb_dir.json
+  source: Science Data Bank dataSetId=84cf9101e739402784b1396783881202 V1; Ren et al., JEIT 2025, doi:10.11999/JEIT240804
+    (article page)
+  decision: adopted for identification; detection not testable (one background recording)

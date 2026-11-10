@@ -51,6 +51,11 @@ def main():
         entry = splits.save(f"{dataset}/{EXPERIMENT_SPLIT.get(dataset, 'group-kfold-s0')}", "experiment", f"group k-fold, k={k}, UAS-present balanced",
                             captures, assignment, seed=0, notes=note)
         print(f"{dataset}/{EXPERIMENT_SPLIT.get(dataset, 'group-kfold-s0')}: k={k}; {note}")
+        if dataset == "dronerfb_dir":    # identification: each physical unit is its own partition
+            units = {c["capture_id"]: c["label_class"] or "background" for c in captures}
+            entry = splits.save("dronerfb_dir/unit-loo", "experiment", "leave one physical unit out (18 units + background)",
+                                captures, units, notes="for drone-model identification on units never seen")
+            print(f"dronerfb_dir/unit-loo: {entry['captures']} captures")
 
 
 if __name__ == "__main__":

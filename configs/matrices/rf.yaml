@@ -33,6 +33,8 @@ columns:
   label: RMA
 - id: noisy_rf
   label: Noisy RF
+- id: dronerfb_dir
+  label: DroneRFb-DIR
 - id: remote_controller_rf
   label: Remote Controller RF (paper read only)
 rows:
