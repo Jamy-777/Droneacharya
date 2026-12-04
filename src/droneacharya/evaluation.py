@@ -86,6 +86,7 @@ def _summary(kind, y, labels, observed, ci, null):
         "model": kind, "metric": name, "n": int(len(y)),
         "groups_per_label": {str(k): int(v) for k, v in zip(*np.unique(labels, return_counts=True))},
         name: observed, "ci95": ci,
+        "interval_above_null": bool(ci[0] > np.percentile(null, 95)),   # chance is the null, not 0.50 (few groups)
         "permutation": {"n": int(len(null)), "p_value": float((1 + np.sum(null >= observed)) / (1 + len(null))),
                         "null_median": float(np.median(null)), "null_95th": float(np.percentile(null, 95))},
     }

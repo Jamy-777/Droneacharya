@@ -27,6 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya import splits  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
@@ -37,7 +38,7 @@ PREFIX = ("band_", "occupied", "spectral", "envelope", "peakiness", "modulation"
 
 
 def load(dataset):
-    rows = json.loads(sorted(DETECTORS.glob(f"{dataset}-*.features.json"))[-1].read_text(encoding="utf-8"))
+    rows = json.loads(only_file(DETECTORS, f"{dataset}-*.features.json").read_text(encoding="utf-8"))
     captures = {c["capture_id"]: c for c in splits.captures_of(dataset) if c["label_uas_present"] is not None}
     names = sorted(k for k in rows[0] if k.startswith(PREFIX))
     return {"X": np.array([[r[k] for k in names] for r in rows]), "names": names,

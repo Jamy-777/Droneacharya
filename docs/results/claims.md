@@ -32,6 +32,9 @@ Both are quotable only with the limits written beside them. No RF detection resu
 - One revision per test set.
 - A threshold or operating point is claimed only on the receiver or recording chain it was set on.
 - Results text describes. No pitch language.
+- **Chance is the permutation null, not 0.50.** A cross-validated AUC pooled over few groups has a null median of
+  0.36–0.46 on CardRF and UaVirBASE, so 0.37 there is chance, not an inverted detector. A cross-validated result counts
+  only if its interval is above the null's 95th percentile (`interval_above_null` in `evaluation.py`).
 
 **Status words:**
 
@@ -420,7 +423,7 @@ shape quantiles move about 1 unit per 10 dB), while the emitter behaviour featur
   - The cause is measured: both receivers ran at 100 MS/s and 5.745 GHz, yet the dominant video link looks
     continuous on u1 (duty 1.0, 100 ms bursts) and like ~5 ms bursts at 42% duty on u2.
   - Burst segmentation depends on the receiver's dynamic range and placement.
-  - The fix to test next: segment bursts relative to each emitter's own peak, not the noise floor.
+  - Segmenting bursts relative to each emitter's own peak was tested next: I-V2.
 - **Scoring per capture helps:** +0.07 to +0.21. The within-capture correlation of scores is moderate (ICC
   0.2–0.6), so tiles within a capture carry partly independent evidence.
 
@@ -439,6 +442,36 @@ about 4. This is a forecast for next semester's data collection: aim for ≥ 6 u
 **Updated I-D statement:** at one receiver, a model identifies the drone model of a physical unit and day it never
 saw: 0.62 balanced accuracy with behaviour features (0.69 per capture), not explained by SNR or bandwidth. It does
 not carry over to another receiver.
+
+### I-V2. The corrected emitter tracker: HINT (development data); cross-receiver still not established
+
+Source: `scripts/check_drff_tracker_v2.py` → `results/checks/drff_tracker_v2.json`. The design's hash was logged in
+`results/checks/design_hashes.json` before any model was fitted.
+
+**Why.** The 2026-11-10 audit found that `rf_emitters` (v1) reports 9–10 emitters in 100 ms of pure noise, treats a
+receiver's roll-off as signal, and merges bursts on a sensitive receiver. `rf_tracker` (v2) fixes all three
+(`tests/test_rf_tracker.py`). In the captures inspected, both receivers now mostly see the same 18 MHz bursts of about
+3 and 5 ms from the same drone, where v1 saw one continuous 100 ms emission on u1.
+
+Balanced accuracy per capture, 8 models:
+
+| Test | v1, 4 windows | v2, 4 windows | v2, all 14 windows | v2 (14) − v1 (4) | v2 (14) meets the rule |
+| --- | --- | --- | --- | --- | --- |
+| I1a: same drones, day 2 | 0.50 | 0.51 | 0.60 | +0.10 [−0.13, +0.25] | Yes |
+| I1b: same drones, day 3 | 0.46 | 0.58 | 0.67 | **+0.20 [+0.06, +0.30]** | Yes |
+| I3: unseen unit, same day | 0.82 | 0.92 | 0.82 | +0.00 [−0.05, +0.05] | Yes |
+| D: unseen unit + unseen day | 0.69 | 0.72 | 0.77 [0.70, 1.00] | +0.08 [0.00, +0.12] | Yes |
+| I2: same drones, other receiver | 0.125 | 0.375 | 0.29 [0.11, 0.47] | +0.17 [−0.08, +0.47] | **No**, p = 0.057 |
+| D-rx: unseen unit + day + receiver | 0.25 | 0.58 | 0.67 [0.33, 1.00] | +0.42 [−0.17, +1.00] | **No** (4 units) |
+
+- **Under the committed rule only I1b improved.** D's interval touches zero.
+- **Cross-receiver identification is still not established.** It moved up from chance, but 8 units cannot show it. The
+  receiver stays predictable from the features (AUC 1.00 → 0.92).
+- **More windows per capture is not a reliable gain:** +0.10, +0.08 and +0.05 on I1a, I1b and D, but −0.10 and −0.08 on I3
+  and I2. None of these intervals is above zero.
+- **Disclosure.** The design says the tracker was adjusted on synthetic signals only. Its 25 dB peak-relative threshold was
+  carried over from an exploratory variant that had been scored on Dataset 3 once, on 2026-11-10.
+- **I-D and I-DIR keep their v1 numbers.** An upgrade needs v2 on data not used here.
 
 ### I-DIR. DroneRFb-DIR: identification replicates on a second receiver and band; detection still cannot be tested
 
@@ -577,6 +610,13 @@ same-day sibling in training, and the model may be recognising the late-2022 rec
   the rerun reproduced every number.
 
 ## Known pipeline issues
+
+- **`rf_emitters` (v1) reports emitters in noise** (I-V2). It is frozen so the recorded results reproduce; new work uses
+  `rf_tracker`.
+- **The acoustic sets are under-used.** Only the first 10 s of each UaVirBASE recording were read: 40 of 416 s of
+  ambient. This needs the audio back on disk and its own design.
+- **Design hashes and line endings.** The I-DIR hash (`ceb79504…`) is of the file with CRLF line endings, as a Windows
+  checkout has it. The committed git blob has LF and hashes to `47fc742a…`. Later entries hash the LF form.
 
 - **The DC notch adds a receiver fingerprint.** Complex I/Q tiles get a 200 kHz zeroed gap at the receiver's centre
   frequency (`rf_common.py`). CardRF tiles (real input) never have it, and Noisy RF tiles always have it in the

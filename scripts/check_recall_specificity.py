@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya import cnn, rf_common as R, splits  # noqa: E402
 from droneacharya.index import read  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
@@ -28,7 +29,7 @@ def main():
     c_ids = sorted(c["capture_id"] for c in splits.captures_of("cardrf"))
     meta = {c["capture_id"]: c for c in splits.captures_of("cardrf")}
     c_y = np.array([meta[i]["label_uas_present"] for i in c_ids])
-    c_tiles = np.load(sorted(STAGE2.glob("cardrf-*.tiles.npy"))[-1])
+    c_tiles = np.load(only_file(STAGE2, "cardrf-*.tiles.npy"))
     c_spec = cnn.spectrograms(c_tiles)
     net = cnn.train(c_spec, c_y)
     threshold = float(np.quantile(cnn.predict(net, c_spec)[~c_y], 0.90))
@@ -51,7 +52,7 @@ def main():
     n_ids = sorted(c["capture_id"] for c in splits.captures_of("noisy_rf"))
     n_meta = {c["capture_id"]: c for c in splits.captures_of("noisy_rf")}
     noise = np.array([not n_meta[i]["label_uas_present"] for i in n_ids])
-    n_tiles = np.load(sorted(STAGE2.glob("noisy_rf-*.tiles.npy"))[-1], mmap_mode="r")
+    n_tiles = np.load(only_file(STAGE2, "noisy_rf-*.tiles.npy"), mmap_mode="r")
     idx = np.flatnonzero(noise)
     n_scores = np.concatenate([cnn.predict(net, cnn.spectrograms(np.asarray(n_tiles[idx[i:i + 8192]])))
                                for i in range(0, len(idx), 8192)])

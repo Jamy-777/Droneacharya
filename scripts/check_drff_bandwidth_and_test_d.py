@@ -36,6 +36,7 @@ from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya.index import read  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
@@ -52,7 +53,7 @@ def load():
             fields[r["entity_id"]][r["field"][4:]] = r["value"]
     captures = sorted((c for c in read("drff_r2", "captures").to_pylist() if "/dataset3-" in c["capture_id"]),
                       key=lambda c: c["capture_id"])
-    feats = json.loads(sorted((RESULTS / "drff_identification").glob("ds3-*.features.json"))[-1].read_text(encoding="utf-8"))
+    feats = json.loads(only_file(RESULTS / "drff_identification", "ds3-*.features.json").read_text(encoding="utf-8"))
     assert len(feats) == TILES * len(captures)
     names = sorted(feats[0])
     unit = np.array([c["label_class"] for c in captures for _ in range(TILES)])

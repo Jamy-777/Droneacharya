@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import run_merged_one_class as M  # noqa: E402
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya.index import read  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
 
@@ -39,7 +40,7 @@ def auc_by_negative(y, scores, kind):
 
 
 def cached_pool():
-    path = sorted(M.OUT.glob("rf_pool-*.features.json"))[-1]
+    path = only_file(M.OUT, "rf_pool-*.features.json")
     pool = json.loads(path.read_text(encoding="utf-8"))
     jobs = M.pool_jobs()
     checked = []

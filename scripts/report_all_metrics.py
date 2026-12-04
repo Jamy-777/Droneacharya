@@ -34,6 +34,7 @@ import check_acoustic_gate as AG  # noqa: E402
 import check_acoustic_single_mic_mfcc as SM  # noqa: E402
 import check_drff_snr_audit as DS  # noqa: E402
 import check_rfuav_rma_identification as RR  # noqa: E402
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya import splits  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
@@ -123,7 +124,7 @@ def acoustic():
     data = {d: AG.load(d) for d in ("svanstrom", "uavirbase")}
     for d, t in data.items():
         assignment = splits.load(f"{d}/group-kfold-s0")
-        rows = json.loads(sorted(AG.DETECTORS.glob(f"{d}-*.features.json"))[-1].read_text(encoding="utf-8"))
+        rows = json.loads(only_file(AG.DETECTORS, f"{d}-*.features.json").read_text(encoding="utf-8"))
         parts = np.array([assignment[r["capture_id"]] for r in rows])
         out[f"Acoustic within {d} (unseen recordings, same setup)"] = within(t["X"], t["y"], parts)
     for a, b in (("uavirbase", "svanstrom"), ("svanstrom", "uavirbase")):
@@ -140,7 +141,7 @@ def acoustic():
 
 
 def rf_rows(dataset):
-    rows = json.loads(sorted((DATA_ROOT / "results" / "rf_cross_v1.2").glob(f"{dataset}-*.features.json"))[-1]
+    rows = json.loads(only_file(DATA_ROOT / "results" / "rf_cross_v1.2", f"{dataset}-*.features.json")
                       .read_text(encoding="utf-8"))
     captures = {c["capture_id"]: c for c in splits.captures_of(dataset)}
     names = sorted(k for k in rows[0] if k.startswith(RF_PREFIX))
@@ -161,7 +162,7 @@ def rf_detection():
     for a, b in (("uavsig", "cardrf"), ("cardrf", "uavsig")):
         out[f"RF cross-receiver: train {a} -> test {b}"] = cross(data[a]["X"], data[a]["y"], data[b]["X"], data[b]["y"])
     stage2 = DATA_ROOT / "results" / "rf_stage2"
-    feats = {d: json.loads(sorted(stage2.glob(f"{d}-*.features.json"))[-1].read_text(encoding="utf-8")) for d in ("cardrf", "noisy_rf")}
+    feats = {d: json.loads(only_file(stage2, f"{d}-*.features.json").read_text(encoding="utf-8")) for d in ("cardrf", "noisy_rf")}
     names = sorted(feats["cardrf"][0])
     labels = {d: {c["capture_id"]: c["label_uas_present"] for c in splits.captures_of(d)} for d in feats}
     X = {d: np.array([[f[k] for k in names] for f in feats[d]]) for d in feats}

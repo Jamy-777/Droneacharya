@@ -47,7 +47,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_drff_bandwidth_and_test_d as D  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
-from droneacharya.cache import key  # noqa: E402
+from droneacharya.cache import key, only_file  # noqa: E402
 from droneacharya.index import read  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
 from droneacharya.rf_features import rf_tile_features  # noqa: E402
@@ -109,7 +109,7 @@ def expand(meta, per):
 
 def load():
     captures, meta = captures_and_meta()
-    tiles = np.load(sorted((DATA_ROOT / "results" / "drff_identification").glob("ds3-*.tiles.npy"))[-1])
+    tiles = np.load(only_file(DATA_ROOT / "results" / "drff_identification", "ds3-*.tiles.npy"))
     X_tiles, names = D.load()[:2]
     snr = np.array([tile_snr(t)[0] for t in tiles])
     target = np.percentile(snr, TARGET_PERCENTILE)

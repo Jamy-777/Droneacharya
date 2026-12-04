@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import run_merged_one_class as M  # noqa: E402
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya import splits  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
@@ -49,7 +50,7 @@ def log_rms(tiles):
 
 
 def rf_cross_rows(folder, dataset):
-    rows = json.loads(sorted(folder.glob(f"{dataset}-*.features.json"))[-1].read_text(encoding="utf-8"))
+    rows = json.loads(only_file(folder, f"{dataset}-*.features.json").read_text(encoding="utf-8"))
     captures = {c["capture_id"]: c for c in splits.captures_of(dataset)}
     names = sorted(k for k in rows[0] if k.startswith(PREFIX))
     return {"ids": [r["capture_id"] for r in rows], "X": np.array([[r[k] for k in names] for r in rows]),
@@ -91,7 +92,7 @@ def main():
             scores = E.out_of_fold(d["X"], d["y"], parts, "gbm")
             result[f"R4 within {dataset} ({version})"] = against_baselines(scores, d, saved(folder / f"within_{dataset}.json"))
 
-    pool = json.loads(sorted(M.OUT.glob("rf_pool-*.features.json"))[-1].read_text(encoding="utf-8"))
+    pool = json.loads(only_file(M.OUT, "rf_pool-*.features.json").read_text(encoding="utf-8"))
     names = M.names_of(pool)
     ids, feats, tiles, meta = M.stage2_set("cardrf")
     stage2 = {"X": np.array([[f[k] for k in names] for f in feats]), "names": names,
@@ -106,7 +107,7 @@ def main():
     n_ids = sorted(n_meta)
     y = np.array([n_meta[i]["label_uas_present"] for i in n_ids])
     snr = np.array([n_meta[i]["reference_snr_db"] for i in n_ids])
-    n_tiles = np.load(sorted((RESULTS / "rf_stage2").glob("noisy_rf-*.tiles.npy"))[-1], mmap_mode="r")
+    n_tiles = np.load(only_file(RESULTS / "rf_stage2", "noisy_rf-*.tiles.npy"), mmap_mode="r")
     power = np.concatenate([log_rms(np.asarray(n_tiles[i:i + 8192])) for i in range(0, len(n_tiles), 8192)])
     result["R2 power inside noisy_rf by snr"] = {
         int(s): E.metric(np.r_[np.ones(np.sum(y & (snr == s)), bool), np.zeros(np.sum(~y), bool)],

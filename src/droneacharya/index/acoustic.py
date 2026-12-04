@@ -41,7 +41,7 @@ def wav_header(raw):
                 fmt = struct.unpack("<H", body[24:26])[0]
             info.update(format=FORMATS.get(fmt, str(fmt)), channels=channels, sample_rate=rate, bits=bits)
         elif chunk == b"data":
-            info["data_bytes"] = size
+            info["data_bytes"], info["data_start"] = size, pos + 8
             break
         pos += 8 + size + (size & 1)
     if info.get("data_bytes") is not None and info.get("channels") and info.get("bits"):

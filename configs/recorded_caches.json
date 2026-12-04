@@ -1,0 +1,112 @@
+{
+ "528944b8accd": {
+  "file": "detectors/cardrf-54071c2a92e3.features.json",
+  "key": "54071c2a92e3"
+ },
+ "ebbbc1a34c7b": {
+  "file": "detectors/svanstrom-aad8015b441b.features.json",
+  "key": "aad8015b441b"
+ },
+ "c0bf7e4f10b0": {
+  "file": "detectors/uavirbase-5bf901003d85.features.json",
+  "key": "5bf901003d85"
+ },
+ "e48a300ff020": {
+  "file": "acoustic_widening/svanstrom-7f23e421b56d.features.json",
+  "key": "7f23e421b56d"
+ },
+ "5328a85c089f": {
+  "file": "acoustic_widening/uavirbase-f2ed30af06e4.features.json",
+  "key": "f2ed30af06e4"
+ },
+ "9c8a532b0799": {
+  "file": "acoustic_widening/esc50-d2fe26c5773d.features.json",
+  "key": "d2fe26c5773d"
+ },
+ "1d0e0ae45c37": {
+  "file": "acoustic_widening/ddl-3377d02d5e1a.features.json",
+  "key": "3377d02d5e1a"
+ },
+ "d78f2067da2e": {
+  "file": "acoustic_widening/miesikowska_uav-251c6c6e93a8.features.json",
+  "key": "251c6c6e93a8"
+ },
+ "81e8f18c1695": {
+  "file": "acoustic_widening/dronenoise-ea411cc9845a.features.json",
+  "key": "ea411cc9845a"
+ },
+ "e97e0aaf27ca": {
+  "file": "shortcut_baselines/cardrf-5bf8ad3ee4c4.features.json",
+  "key": "5bf8ad3ee4c4"
+ },
+ "a2397471fc2c": {
+  "file": "shortcut_baselines/svanstrom-1648dffe5bdf.features.json",
+  "key": "1648dffe5bdf"
+ },
+ "a14aadb036e6": {
+  "file": "shortcut_baselines/uavirbase-53a2385e3e48.features.json",
+  "key": "53a2385e3e48"
+ },
+ "a188f21145d2": {
+  "file": "shortcut_baselines/acoustic_dataset_id-82d23fc763dc.features.json",
+  "key": "82d23fc763dc"
+ },
+ "e4473487da71": {
+  "file": "rf_cross/cardrf-005ce06b177a.features.json",
+  "key": "005ce06b177a"
+ },
+ "41725eb6f65f": {
+  "file": "rf_cross/uavsig-8ea50926c184.features.json",
+  "key": "8ea50926c184"
+ },
+ "5ed5e9b7cdc6": {
+  "file": "rf_cross_v1.2/cardrf-bb440e1b78b5.features.json",
+  "key": "bb440e1b78b5"
+ },
+ "8f0888b58381": {
+  "file": "rf_cross_v1.2/uavsig-a383b201568a.features.json",
+  "key": "a383b201568a"
+ },
+ "3663d65d5e3d": {
+  "file": "drff_identification/ds3-735ece5b989b.features.json",
+  "key": "735ece5b989b",
+  "same_features_as_code": "008c8f65ae7b"
+ },
+ "c7fda08b5593": {
+  "file": "merged_one_class/rf_pool-93ba08e9230e.features.json",
+  "key": "93ba08e9230e"
+ },
+ "f1cf29abc85b": {
+  "file": "merged_one_class/uavsig-4d0c809f03e8.features.json",
+  "key": "4d0c809f03e8"
+ },
+ "d62e499aac9b": {
+  "file": "rf_stage2/cardrf-6b035dab77ca.features.json",
+  "key": "6b035dab77ca"
+ },
+ "1bcca960f1d7": {
+  "file": "rf_stage2/noisy_rf-13e0a69d0737.features.json",
+  "key": "13e0a69d0737"
+ },
+ "f48b88fd4845": {
+  "file": "checks/drff_emitters-3509392cb5ed.json",
+  "key": "3509392cb5ed",
+  "same_features_as_code": "e819845fb32b"
+ },
+ "fe210f83e49d": {
+  "file": "checks/rfuav_rma_id-f79afe96beca.json",
+  "key": "f79afe96beca"
+ },
+ "95beeb020bb4": {
+  "file": "checks/acoustic_single_mic-51910c411d0c.json",
+  "key": "51910c411d0c"
+ },
+ "7c8d7dd5fc34": {
+  "file": "checks/ddl_cues-968ce7f4f648.json",
+  "key": "968ce7f4f648"
+ },
+ "e82c645965b1": {
+  "file": "checks/drff_tracker-018e7b4d1c4b.json",
+  "key": "018e7b4d1c4b"
+ }
+}
