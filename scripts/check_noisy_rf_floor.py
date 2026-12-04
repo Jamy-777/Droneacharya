@@ -46,6 +46,7 @@ from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from droneacharya.cache import only_file  # noqa: E402
 from droneacharya import cnn  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya import splits  # noqa: E402
@@ -91,10 +92,10 @@ def main():
     y = np.array([n_meta[i]["label_uas_present"] for i in n_ids])
     snr = np.array([n_meta[i]["reference_snr_db"] for i in n_ids])
     cls = np.array([n_meta[i]["label_class"] for i in n_ids])
-    c_tiles = np.load(sorted(STAGE2.glob("cardrf-*.tiles.npy"))[-1])
-    n_tiles = np.load(sorted(STAGE2.glob("noisy_rf-*.tiles.npy"))[-1], mmap_mode="r")
-    c_feats = json.loads(sorted(STAGE2.glob("cardrf-*.features.json"))[-1].read_text(encoding="utf-8"))
-    n_feats = json.loads(sorted(STAGE2.glob("noisy_rf-*.features.json"))[-1].read_text(encoding="utf-8"))
+    c_tiles = np.load(only_file(STAGE2, "cardrf-*.tiles.npy"))
+    n_tiles = np.load(only_file(STAGE2, "noisy_rf-*.tiles.npy"), mmap_mode="r")
+    c_feats = json.loads(only_file(STAGE2, "cardrf-*.features.json").read_text(encoding="utf-8"))
+    n_feats = json.loads(only_file(STAGE2, "noisy_rf-*.features.json").read_text(encoding="utf-8"))
     names = sorted(c_feats[0])
     assert len(c_tiles) == len(c_ids) and len(n_tiles) == len(n_ids)
 

@@ -57,6 +57,15 @@ def capture_length(capture_id):
     return None
 
 
+def available(dataset):
+    """Whether the dataset's samples are on disk (raw data may have been moved to another drive)."""
+    try:
+        read(next(iter(_tables(dataset)[0])), count=1)
+    except FileNotFoundError:
+        return False
+    return True
+
+
 def read(capture_id, start=0, count=None):
     dataset = capture_id.split("/", 1)[0]
     captures, parts = _tables(dataset)
@@ -95,7 +104,9 @@ def _dronerf(capture, parts, start, count):
 
 
 def _unrar_bytes(rar, member, offset, length):
-    """`length` bytes of a RAR member starting at `offset`, streamed through UnRAR."""
+    """`length` bytes of a RAR member starting at `offset`, streamed through UnRAR; never a short read."""
+    if not rar.exists():
+        raise FileNotFoundError(rar)
     proc = subprocess.Popen([UNRAR, "p", "-inul", str(rar), member], stdout=subprocess.PIPE)
     try:
         skipped = 0
@@ -108,6 +119,8 @@ def _unrar_bytes(rar, member, offset, length):
     finally:
         proc.kill()
         proc.wait()
+    if len(data) != length:
+        raise EOFError(f"{rar.name}::{member}: {len(data)} of {length} bytes at {offset} (damaged archive?)")
     return data
 
 
@@ -148,7 +161,10 @@ def _rma(capture, parts, start, count):
 
 def _uavsig(capture, parts, start, count):
     (a,) = parts
-    data = scipy.io.loadmat(RAW / a["storage_relpath"], variable_names=["data"])["data"].ravel()
+    path = RAW / a["storage_relpath"]
+    if not path.exists():                      # loadmat would report a missing file as a generic OSError
+        raise FileNotFoundError(path)
+    data = scipy.io.loadmat(path, variable_names=["data"])["data"].ravel()
     lo, hi = _window(data.size, start, count)
     return data[lo:hi].astype(np.complex64)[None, :], ["IQ"], "int16 codes / 32767 (as stored)", {}
 
@@ -186,7 +202,7 @@ def _noisy_rf(capture, parts, start, count):
 # ---------------------------------------------------------------- audio readers
 def _decode_pcm(raw, info, lo=0, hi=None):
     """Frames lo..hi of a WAV as float32 (channels, n), PCM scaled to [-1, 1)."""
-    data_start = raw.find(b"data") + 8
+    data_start = info["data_start"]
     frame = info["channels"] * info["bits"] // 8
     n_frames = info["data_bytes"] // frame
     hi = n_frames if hi is None else min(hi, n_frames)

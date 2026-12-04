@@ -86,6 +86,17 @@ datasets:
       full_download_justification:
         text: Done — `archive.zip` (23.5 GB), CRC verified; evaluation only
         basis: docs/datasets/noisy_rf_notes.md
+  dronerfb_dir:
+    rows:
+      provisional_droneacharya_role:
+        text: Identification on unseen units at a second receiver (2.4 GHz); not a detection set (one background recording)
+        basis: results/checks/dronerfb_dir.json
+      primary_detection_foundation:
+        text: 'No'
+        basis: results/checks/dronerfb_dir.json
+      full_download_justification:
+        text: Done — 68 GB nested split archive, streamed and CRC-checked without extraction
+        basis: manifests/dronerfb_dir_sha256.json
   remote_controller_rf:
     rows:
       provisional_droneacharya_role:

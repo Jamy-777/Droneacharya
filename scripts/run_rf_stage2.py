@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from droneacharya import cnn  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya import splits  # noqa: E402
-from droneacharya.cache import key  # noqa: E402
+from droneacharya.cache import key, only_file  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
 
 OUT = DATA_ROOT / "results" / "rf_stage2"
@@ -93,7 +93,7 @@ def main():
     start = time.time()
     c_ids, c_tiles, c_X, names = load("cardrf")
     n_ids, n_tiles, n_X, _ = load("noisy_rf")
-    n_tiles = np.load(next(OUT.glob("noisy_rf-*.tiles.npy")), mmap_mode="r")   # memory-mapped, read in chunks
+    n_tiles = np.load(only_file(OUT, "noisy_rf-*.tiles.npy"), mmap_mode="r")   # memory-mapped, read in chunks
     cardrf = {c["capture_id"]: c for c in splits.captures_of("cardrf")}
     noisy = {c["capture_id"]: c for c in splits.captures_of("noisy_rf")}
     c_y = np.array([cardrf[i]["label_uas_present"] for i in c_ids])

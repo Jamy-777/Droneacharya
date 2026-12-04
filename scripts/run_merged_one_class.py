@@ -46,7 +46,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from droneacharya import cnn  # noqa: E402
 from droneacharya import evaluation as E  # noqa: E402
 from droneacharya import splits  # noqa: E402
-from droneacharya.cache import key  # noqa: E402
+from droneacharya.cache import key, only_file  # noqa: E402
 from droneacharya.index import read  # noqa: E402
 from droneacharya.paths import DATA_ROOT  # noqa: E402
 
@@ -122,8 +122,8 @@ def uavsig_test():
 def stage2_set(dataset):
     """CardRF / Noisy RF tiles and features from the stage-2 run (identical format and code)."""
     captures = sorted(c["capture_id"] for c in splits.captures_of(dataset))
-    feats = json.loads(sorted(STAGE2.glob(f"{dataset}-*.features.json"))[-1].read_text(encoding="utf-8"))
-    tiles = np.load(sorted(STAGE2.glob(f"{dataset}-*.tiles.npy"))[-1], mmap_mode="r")
+    feats = json.loads(only_file(STAGE2, f"{dataset}-*.features.json").read_text(encoding="utf-8"))
+    tiles = np.load(only_file(STAGE2, f"{dataset}-*.tiles.npy"), mmap_mode="r")
     meta = {c["capture_id"]: c for c in splits.captures_of(dataset)}
     return captures, feats, tiles, meta
 

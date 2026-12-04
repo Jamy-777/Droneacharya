@@ -4,7 +4,13 @@ What we need most is a public RF set with **drones and realistic non-drone traff
 receiver at the same site**. Every set below is judged against that need. Facts come from the primary pages linked;
 anything unverified is marked. A dataset gets a card only after its files are inspected.
 
-## DroneRFb-DIR: priority 1 (download; verify the background before trusting it)
+## DroneRFb-DIR: downloaded and adopted 2026-10-09 (identification only; see claims.md I-DIR)
+
+**Verdict:** the background is one 3 s recording (62 slices). It looks like the same receiver and contains real Wi-Fi,
+but one recording cannot support a detection claim, and power alone separates it at 0.79. Unseen-unit identification
+replicates (0.645, 0.875 per recording). Card: `dataset_cards/dronerfb_dir.yaml`.
+
+### Pre-download notes
 
 - **Source:** Ren, Yu, Zhou, Shi, Chen, *Journal of Electronics & Information Technology* 47(3):573–581, 2025,
   doi:10.11999/JEIT240804. Data on Science Data Bank:

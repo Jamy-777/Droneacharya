@@ -11,7 +11,7 @@ it and the result could not be trusted.
 | SDR | Covers 2.4 and 5.8 GHz. Instantaneous bandwidth ≥ 56 MHz; ≥ 84 MHz to see the whole 2.4 GHz band | We measured a DJI Mini 2 controller hopping across 76 MHz and a FrSky across 64 MHz. A 56 MHz receiver sees only part of the hop set |
 | Gain | Fixed and logged per session; never automatic | AGC changes the noise floor and the signal shape mid-recording |
 | Clock | GPS-disciplined, or a shared clock with the audio recorder | Pairs RF with audio and with flight logs |
-| Microphones | An array (≥ 4) of identical microphones, flat to ≥ 10 kHz, with wind shields | The measured cue sits near 7 kHz; microphones differ most there, and wind hisses there |
+| Microphones | An array (≥ 4) of identical microphones, flat to ≥ 10 kHz, with wind shields | Never average the channels: averaging spaced microphones created a false 7 kHz cue (`claims.md`, W6). Microphones differ most at high frequency, and wind hisses there |
 | Logging | Drone flight logs (GPS track), a weather station (wind) | Ground truth for range; wind is the main acoustic confounder |
 
 ## Session structure (every session, every site)

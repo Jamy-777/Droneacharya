@@ -15,6 +15,7 @@ Project decisions are not claims; they live in `configs/dataset_roles.yaml`.
 | drff_r2 | 33 | 13 | 27 | 0 | 0 | 8 | 2 | 9 | 2 | 94 |
 | dronenoise | 12 | 2 | 9 | 0 | 2 | 1 | 1 | 1 | 0 | 28 |
 | dronerf | 29 | 14 | 23 | 0 | 2 | 20 | 1 | 10 | 3 | 102 |
+| dronerfb_dir | 36 | 16 | 14 | 0 | 0 | 12 | 0 | 3 | 1 | 82 |
 | esc50 | 9 | 2 | 10 | 0 | 1 | 0 | 0 | 5 | 1 | 28 |
 | miesikowska_uav | 1 | 16 | 7 | 0 | 3 | 0 | 0 | 1 | 0 | 28 |
 | noisy_rf | 12 | 0 | 25 | 0 | 23 | 14 | 0 | 3 | 5 | 82 |
@@ -25,9 +26,9 @@ Project decisions are not claims; they live in `configs/dataset_roles.yaml`.
 | uavirbase | 11 | 2 | 14 | 0 | 1 | 0 | 0 | 0 | 0 | 28 |
 | uavsig | 1 | 17 | 56 | 0 | 3 | 7 | 3 | 2 | 2 | 91 |
 | cross-dataset (acoustic) | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
-| **total** | **224** | **122** | **265** | **5** | **59** | **86** | **14** | **82** | **36** | **893** |
+| **total** | **260** | **138** | **279** | **5** | **59** | **98** | **14** | **85** | **37** | **975** |
 
-Kinds: ASSESSMENT 188, FACT 705
+Kinds: ASSESSMENT 207, FACT 768
 
 ## Ungraded (0)
 
@@ -52,7 +53,7 @@ None.
 | uavsig | facts | `scalar_dtype` | complex double holding int16 codes/32767 — EMPIRICAL n=8 (paper: float32) — EMPIRICAL: released MAT stores complex double holding int16 codes / 32767 (scripts/inspect_uavsig.py on 8 diagnostic captures (interim/uavsig/inspection)); AUTHOR_DOC: GNU Radio stored float32 (MILCOM 2024 paper (doi:10.1109/MILCOM61039.2024.10773837)) |
 | uavsig | facts | `day_metadata` | Author doc: 5/9/24 (no-TX, controllers, one-drone) and 5/10/24 (two-drone); directories all say 2024-05-09 — CONFLICTING — AUTHOR_DOC: two-drone captured 2024-05-10, everything else 2024-05-09 (UAVSig Readme.pdf + uavsig_dataset_info.pdf (authors)); REPO_METADATA: all three category directories labelled 2024-05-09 (UCLA Dataverse API v4.0 listing (manifests/uavsig_v4_file_listing.json)) |
 
-## Unknown (82)
+## Unknown (85)
 
 | Dataset | Section | Key | Claim |
 | --- | --- | --- | --- |
@@ -82,6 +83,9 @@ None.
 | dronerf | facts | `potential_shortcut_snr` | UNKNOWN |
 | dronerf | facts | `potential_shortcut_position` | Not established |
 | dronerf | facts | `known_acquisition_defect` | Not established |
+| dronerfb_dir | facts | `license` | Not stated on the pages read; Science Data Bank asks users to cite the paper |
+| dronerfb_dir | facts | `gain_scale` | Unknown; levels consistent across recordings |
+| dronerfb_dir | facts | `original_raw_representation` | Unknown longer captures, sliced by the authors |
 | esc50 | facts | `microphones_channels` | Unknown / various |
 | esc50 | facts | `site` | — |
 | esc50 | facts | `geometry_metadata` | — |
